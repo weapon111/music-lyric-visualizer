@@ -46,6 +46,7 @@ async function resolveKuwoUrl(url: string): Promise<string> {
     const match = html.match(/play_url.*?"([^"]+\.mp3)"/)
     if (match) return match[1]
   } catch {
+    // 酷我页面解析失败，返回原始链接由上层处理
   }
   return url
 }
@@ -58,6 +59,7 @@ async function resolveKugouUrl(url: string): Promise<string> {
     const match = html.match(/play_url.*?"([^"]+\.mp3)"/)
     if (match) return match[1]
   } catch {
+    // 酷狗页面解析失败，返回原始链接由上层处理
   }
   return url
 }

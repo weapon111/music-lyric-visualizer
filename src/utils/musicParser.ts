@@ -68,6 +68,7 @@ async function parseNetEaseMusicUrl(url: string): Promise<SongInfo | null> {
       }
     }
   } catch {
+    // 网易云接口解析失败，降级为从 URL 路径提取歌名
   }
 
   return extractFromUrlPath(url, 'netease')
@@ -100,6 +101,7 @@ async function parseQQMusicUrl(url: string): Promise<SongInfo | null> {
       }
     }
   } catch {
+    // QQ 音乐接口解析失败，降级为从 URL 路径提取歌名
   }
 
   return extractFromUrlPath(url, 'qqmusic')
@@ -124,6 +126,7 @@ async function parseKugouUrl(url: string): Promise<SongInfo | null> {
       }
     }
   } catch {
+    // 酷狗页面解析失败，降级为从 URL 路径提取歌名
   }
 
   return extractFromUrlPath(url, 'kugou')
@@ -148,6 +151,7 @@ async function parseKuwoUrl(url: string): Promise<SongInfo | null> {
       }
     }
   } catch {
+    // 酷我页面解析失败，降级为从 URL 路径提取歌名
   }
 
   return extractFromUrlPath(url, 'kuwo')
@@ -169,6 +173,7 @@ async function parseDouyinUrl(url: string): Promise<SongInfo | null> {
       }
     }
   } catch {
+    // 抖音解析接口失败，降级为从 URL 路径提取歌名
   }
 
   return extractFromUrlPath(url, 'douyin')
@@ -198,6 +203,7 @@ async function parseBilibiliUrl(url: string): Promise<SongInfo | null> {
       }
     }
   } catch {
+    // B 站接口解析失败，降级为从 URL 路径提取歌名
   }
 
   return extractFromUrlPath(url, 'bilibili')

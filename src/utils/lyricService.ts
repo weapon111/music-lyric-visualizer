@@ -78,6 +78,7 @@ export async function searchLyrics(query: string): Promise<LyricLine[]> {
       return parseLRC(lyricsData.lrc)
     }
   } catch {
+    // lrclib 查询失败（网络/代理/无结果），降级到其他歌词源
   }
 
   return await searchLyricsFromOtherSources(query)
@@ -97,6 +98,7 @@ async function searchLyricsFromOtherSources(query: string): Promise<LyricLine[]>
       return await fetchNetEaseLyrics(song.id)
     }
   } catch {
+    // 网易云搜索失败，返回空歌词由上层处理
   }
 
   return []
@@ -117,6 +119,7 @@ async function fetchNetEaseLyrics(songId: number): Promise<LyricLine[]> {
       return parseLRC(data.tlyric.lyric)
     }
   } catch {
+    // 网易云歌词获取失败，返回空歌词由上层处理
   }
 
   return []
@@ -143,6 +146,7 @@ export async function translateText(text: string): Promise<string> {
     const data = await response.json()
     return (data?.translation as string) || ''
   } catch {
+    // 翻译请求失败，落到下方返回空字符串
   }
 
   // 翻译失败时返回空字符串，避免显示原文造成"翻译=原文"的误导

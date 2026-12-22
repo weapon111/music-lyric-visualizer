@@ -45,29 +45,30 @@ export class AudioProcessor {
   private async setupAudioElement(url: string): Promise<void> {
     this.stop()
 
-    this.audioElement = new Audio()
-    this.audioElement.crossOrigin = 'anonymous'
-    this.audioElement.src = url
-    this.audioElement.preload = 'auto'
+    const audioElement = new Audio()
+    this.audioElement = audioElement
+    audioElement.crossOrigin = 'anonymous'
+    audioElement.src = url
+    audioElement.preload = 'auto'
 
     await new Promise<void>((resolve, reject) => {
       const onLoaded = () => {
-        this.audioElement?.removeEventListener('loadedmetadata', onLoaded)
-        this.audioElement?.removeEventListener('error', onError)
+        audioElement.removeEventListener('loadedmetadata', onLoaded)
+        audioElement.removeEventListener('error', onError)
         this.connectAudioGraph()
         resolve()
       }
 
       const onError = (e: Event) => {
-        this.audioElement?.removeEventListener('loadedmetadata', onLoaded)
-        this.audioElement?.removeEventListener('error', onError)
+        audioElement.removeEventListener('loadedmetadata', onLoaded)
+        audioElement.removeEventListener('error', onError)
         reject(e)
       }
 
-      this.audioElement.addEventListener('loadedmetadata', onLoaded)
-      this.audioElement.addEventListener('error', onError)
+      audioElement.addEventListener('loadedmetadata', onLoaded)
+      audioElement.addEventListener('error', onError)
 
-      this.audioElement.load()
+      audioElement.load()
     })
   }
 
