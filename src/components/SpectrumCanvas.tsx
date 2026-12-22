@@ -20,74 +20,9 @@ export function SpectrumCanvas({ frequencyData, waveformData, isPlaying }: Spect
   const innerRotationRef = useRef(0)
   const corePulseRef = useRef(1)
 
-  const draw = useCallback(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    const width = canvas.width
-    const height = canvas.height
-
-    // 透明背景：清除上一帧，让页面背景封面图透出（不再用不透明深色覆盖背景）
-    ctx.clearRect(0, 0, width, height)
-
-    // 径向暗化 vignette：中心微压、边缘暗化，增强中心聚焦与频谱在任意背景下的对比度
-    const vRadius = Math.max(width, height) * 0.7
-    const vGrad = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.15, width / 2, height / 2, vRadius)
-    vGrad.addColorStop(0, 'rgba(0, 0, 0, 0.18)')
-    vGrad.addColorStop(0.6, 'rgba(0, 0, 0, 0.38)')
-    vGrad.addColorStop(1, 'rgba(0, 0, 0, 0.68)')
-    ctx.fillStyle = vGrad
-    ctx.fillRect(0, 0, width, height)
-
-    const centerX = width / 2
-    // 环形波形上移到屏幕 26% 处（原 50%），避让中心歌词区，落在顶部输入框下方的空白区
-    const centerY = height * 0.26
-    // 环形整体缩小到 55%，确保上移后完全处于无遮挡空白区
-    const ringRadius = Math.min(width, height) * 0.25 * RING_SCALE
-    const barCount = Math.max(60, frequencyData.length || 60)
-
-    if (smoothedFreqRef.current.length !== barCount) {
-      smoothedFreqRef.current = new Array(barCount).fill(0)
-      peakRef.current = new Array(barCount).fill(0)
-    }
-
-    const targetData = frequencyData.length >= barCount
-      ? frequencyData.slice(0, barCount)
-      : [...frequencyData, ...new Array(barCount - frequencyData.length).fill(0)]
-
-    // 节奏响应：上升 factor 提到 0.28，柱条更紧跟节拍
-    smoothedFreqRef.current = smoothTransition(smoothedFreqRef.current, targetData, 0.28)
-
-    // 峰值帽：即时上升、缓慢下落（0.94），让每次节拍留下拖影
-    for (let i = 0; i < barCount; i++) {
-      const v = smoothedFreqRef.current[i] || 0
-      if (v >= peakRef.current[i]) {
-        peakRef.current[i] = v
-      } else {
-        peakRef.current[i] *= 0.94
-      }
-    }
-
-    rotationRef.current += isPlaying ? 0.009 : 0.002
-    innerRotationRef.current -= isPlaying ? 0.006 : 0.0015
-
-    // 核心脉动：跟随波形整体强度平滑缩放
-    const waveIntensity = waveformData.length > 0
-      ? waveformData.reduce((a, b) => a + Math.abs(b), 0) / waveformData.length
-      : 0.3
-    const targetPulse = 1 + Math.min(waveIntensity, 1) * 0.25
-    corePulseRef.current += (targetPulse - corePulseRef.current) * 0.15
-
-    drawRingWaveform(ctx, centerX, centerY, ringRadius, waveIntensity)
-    drawSpectrumBars(ctx, width, height, barCount)
-  }, [frequencyData, waveformData, isPlaying])
-
   // 中央环形波形：3 层（外层彩虹分段正转 / 中层紫蓝正转 / 内层白色反转）+ 脉动核心
   // 振幅与层间距按 RING_SCALE 等比缩放，保持缩小后的视觉比例；线宽/发光/颜色/旋转速度不变，保持视觉样式与动画
-  const drawRingWaveform = (
+  const drawRingWaveform = useCallback((
     ctx: CanvasRenderingContext2D,
     cx: number,
     cy: number,
@@ -216,10 +151,10 @@ export function SpectrumCanvas({ frequencyData, waveformData, isPlaying }: Spect
     ctx.arc(0, 0, coreRadius, 0, Math.PI * 2)
     ctx.fill()
     ctx.restore()
-  }
+  }, [waveformData])
 
   // 底部频谱柱条：非线性增益 + 三段渐变 + 峰值帽 + 镜像反射 + 强发光
-  const drawSpectrumBars = (
+  const drawSpectrumBars = useCallback((
     ctx: CanvasRenderingContext2D,
     width: number,
     height: number,
@@ -282,7 +217,72 @@ export function SpectrumCanvas({ frequencyData, waveformData, isPlaying }: Spect
     }
 
     ctx.restore()
-  }
+  }, [])
+
+  const draw = useCallback(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const width = canvas.width
+    const height = canvas.height
+
+    // 透明背景：清除上一帧，让页面背景封面图透出（不再用不透明深色覆盖背景）
+    ctx.clearRect(0, 0, width, height)
+
+    // 径向暗化 vignette：中心微压、边缘暗化，增强中心聚焦与频谱在任意背景下的对比度
+    const vRadius = Math.max(width, height) * 0.7
+    const vGrad = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.15, width / 2, height / 2, vRadius)
+    vGrad.addColorStop(0, 'rgba(0, 0, 0, 0.18)')
+    vGrad.addColorStop(0.6, 'rgba(0, 0, 0, 0.38)')
+    vGrad.addColorStop(1, 'rgba(0, 0, 0, 0.68)')
+    ctx.fillStyle = vGrad
+    ctx.fillRect(0, 0, width, height)
+
+    const centerX = width / 2
+    // 环形波形上移到屏幕 26% 处（原 50%），避让中心歌词区，落在顶部输入框下方的空白区
+    const centerY = height * 0.26
+    // 环形整体缩小到 55%，确保上移后完全处于无遮挡空白区
+    const ringRadius = Math.min(width, height) * 0.25 * RING_SCALE
+    const barCount = Math.max(60, frequencyData.length || 60)
+
+    if (smoothedFreqRef.current.length !== barCount) {
+      smoothedFreqRef.current = new Array(barCount).fill(0)
+      peakRef.current = new Array(barCount).fill(0)
+    }
+
+    const targetData = frequencyData.length >= barCount
+      ? frequencyData.slice(0, barCount)
+      : [...frequencyData, ...new Array(barCount - frequencyData.length).fill(0)]
+
+    // 节奏响应：上升 factor 提到 0.28，柱条更紧跟节拍
+    smoothedFreqRef.current = smoothTransition(smoothedFreqRef.current, targetData, 0.28)
+
+    // 峰值帽：即时上升、缓慢下落（0.94），让每次节拍留下拖影
+    for (let i = 0; i < barCount; i++) {
+      const v = smoothedFreqRef.current[i] || 0
+      if (v >= peakRef.current[i]) {
+        peakRef.current[i] = v
+      } else {
+        peakRef.current[i] *= 0.94
+      }
+    }
+
+    rotationRef.current += isPlaying ? 0.009 : 0.002
+    innerRotationRef.current -= isPlaying ? 0.006 : 0.0015
+
+    // 核心脉动：跟随波形整体强度平滑缩放
+    const waveIntensity = waveformData.length > 0
+      ? waveformData.reduce((a, b) => a + Math.abs(b), 0) / waveformData.length
+      : 0.3
+    const targetPulse = 1 + Math.min(waveIntensity, 1) * 0.25
+    corePulseRef.current += (targetPulse - corePulseRef.current) * 0.15
+
+    drawRingWaveform(ctx, centerX, centerY, ringRadius, waveIntensity)
+    drawSpectrumBars(ctx, width, height, barCount)
+  }, [frequencyData, waveformData, isPlaying, drawRingWaveform, drawSpectrumBars])
 
   useEffect(() => {
     const canvas = canvasRef.current
