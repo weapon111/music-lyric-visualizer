@@ -57,7 +57,7 @@ music-lyric-visualizer/
 
 ### 前置要求
 
-- Node.js >= 18.0.0
+- Node.js >= 18.0.0（运行单元测试需 >= 22.18，CI 使用 Node 24）
 - npm >= 9.0.0
 
 ### 安装步骤
@@ -72,7 +72,7 @@ cd music-lyric-visualizer
 2. **安装依赖**
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 启动开发服务器
@@ -136,6 +136,9 @@ npm run preview
 
 # 代码检查
 npm run lint
+
+# 单元测试（node:test，零额外依赖，需 Node >= 22.18）
+npm test
 ```
 
 ## 🔧 配置说明
