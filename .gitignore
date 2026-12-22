@@ -41,3 +41,12 @@ pnpm-debug.log*
 # 临时文件
 temp/
 tmp/
+
+# 代理订阅文件（切勿提交，含敏感凭据）
+clash_sub.yaml
+clash*.yaml
+clash*.yml
+subscription.txt
+sub-v2.txt
+*subscription*
+sub-*.txt
